@@ -20,6 +20,7 @@
 
 FastJetProcessor aFastJetProcessor;
 
+using namespace lcio;
 using namespace EVENT;
 
 FastJetProcessor::FastJetProcessor() : Processor("FastJetProcessor"),
