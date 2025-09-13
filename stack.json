@@ -1,9 +1,15 @@
 {
   "version": 5,
-  "prev": null,
-  "head": "1582bd2eac7996ea9d75a573bdab276daed4653e",
-  "applied": [],
+  "prev": "ef1b65c5841d6d004b4146b86442f13e5b3f0e0e",
+  "head": "dae2393fe96c1a02f2a8fbc2dc203eef2f7d5142",
+  "applied": [
+    "cmakewarn"
+  ],
   "unapplied": [],
   "hidden": [],
-  "patches": {}
+  "patches": {
+    "cmakewarn": {
+      "oid": "dae2393fe96c1a02f2a8fbc2dc203eef2f7d5142"
+    }
+  }
 }
