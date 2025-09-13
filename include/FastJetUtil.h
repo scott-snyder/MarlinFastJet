@@ -154,11 +154,11 @@ public:
   /// call in processor init
   inline void init();
   /// convert reconstructed particles to pseudo jets
-  inline PseudoJetList convertFromRecParticle(LCCollection* recCol);
+  inline PseudoJetList convertFromRecParticle(lcio::LCCollection* recCol);
   /// convert fastjet pseudojet to reconstructed particle
-  inline EVENT::ReconstructedParticle* convertFromPseudoJet(const fastjet::PseudoJet& jet, const PseudoJetList& constituents, LCCollection* reconstructedPars);
+  inline EVENT::ReconstructedParticle* convertFromPseudoJet(const fastjet::PseudoJet& jet, const PseudoJetList& constituents, lcio::LCCollection* reconstructedPars);
   /// does the actual clustering
-  inline PseudoJetList clusterJets(PseudoJetList& pjList, fastjet::ClusterSequence& cs, LCCollection* reconstructedPars);
+  inline PseudoJetList clusterJets(PseudoJetList& pjList, fastjet::ClusterSequence& cs, lcio::LCCollection* reconstructedPars);
 
 protected:
   // helper functions to init the jet algorithms in general
@@ -219,7 +219,7 @@ void FastJetUtil::initJetAlgo() {
 
   // sanity check
   if (_jetAlgoNameAndParams.size() < 1)
-    throw Exception("No Jet algorithm provided!");
+    throw lcio::Exception("No Jet algorithm provided!");
 
   // save the name
   this->_jetAlgoName = _jetAlgoNameAndParams[0];
@@ -350,7 +350,7 @@ void FastJetUtil::initJetAlgo() {
   if (!_jetAlgo) {
     streamlog_out(ERROR) << "The given algorithm \"" << _jetAlgoName
 			 << "\" is unknown to me!" << std::endl;
-    throw Exception("Unknown FastJet algorithm.");
+    throw lcio::Exception("Unknown FastJet algorithm.");
   }
 
   streamlog_out(MESSAGE) << "jet algorithm: " << _jetAlgo->description() << std::endl;
@@ -374,7 +374,7 @@ bool FastJetUtil::isJetAlgo(std::string algo, int nrParams, int supportedModes)
     streamlog_out(ERROR) << std::endl
 			 << "Wrong numbers of parameters for algorithm: " << algo << std::endl
 			 << "We need " << nrParams << " params, but we got " << _jetAlgoNameAndParams.size() - 1 << std::endl;
-    throw Exception("You have insufficient number of parameters for this algorithm! See log for more details.");
+    throw lcio::Exception("You have insufficient number of parameters for this algorithm! See log for more details.");
   }
 
   // check if the mode is supported via a binary AND
@@ -382,7 +382,7 @@ bool FastJetUtil::isJetAlgo(std::string algo, int nrParams, int supportedModes)
     streamlog_out(ERROR) << std::endl
 			 << "This algorithm is not capable of running in this clustering mode ("
 			 << _clusterMode << "). Sorry!" << std::endl;
-    throw Exception("This algorithm is not capable of running in this mode");
+    throw lcio::Exception("This algorithm is not capable of running in this mode");
   }
 
   return true;
@@ -408,7 +408,7 @@ void FastJetUtil::initRecoScheme() {
   else {
       streamlog_out(ERROR)
 	<< "Unknown recombination scheme: " << _jetRecoSchemeName << std::endl;
-      throw Exception("Unknown FastJet recombination scheme! See log for more details.");
+      throw lcio::Exception("Unknown FastJet recombination scheme! See log for more details.");
   }
 
   streamlog_out(MESSAGE) << "recombination scheme: " << _jetRecoSchemeName << std::endl;
@@ -428,7 +428,7 @@ void FastJetUtil::initClusterMode() {
 
   // at least a name has to be given
   if (_clusterModeNameAndParam.size() == 0)
-    throw Exception("Cluster mode not specified");
+    throw lcio::Exception("Cluster mode not specified");
 
   // save the name of the cluster mode
   _clusterModeName = _clusterModeNameAndParam[0];
@@ -440,7 +440,7 @@ void FastJetUtil::initClusterMode() {
 
     if (_clusterModeNameAndParam.size() != 2) {
       streamlog_out(ERROR)  << "Wrong number of values for parameter clusteringMode 'Inclusive': missing minPt" << std::endl;
-      throw Exception("Wrong Parameter(s) for Clustering Mode. Expected:\n <parameter name=\"clusteringMode\" type=\"StringVec\"> Inclusive <minPt> </parameter>");      
+      throw lcio::Exception("Wrong Parameter(s) for Clustering Mode. Expected:\n <parameter name=\"clusteringMode\" type=\"StringVec\"> Inclusive <minPt> </parameter>");      
     }
 
     _minPt = atof(_clusterModeNameAndParam[1].c_str());
@@ -449,7 +449,7 @@ void FastJetUtil::initClusterMode() {
   } else if (_clusterModeName.compare("InclusiveIterativeNJets") == 0) {
 
     if (_clusterModeNameAndParam.size() != 3) {
-      throw Exception("Wrong Parameter(s) for Clustering Mode. Expected:\n <parameter name=\"clusteringMode\" type=\"StringVec\"> InclusiveIterativeNJets <NJets> <minE> </parameter>");
+      throw lcio::Exception("Wrong Parameter(s) for Clustering Mode. Expected:\n <parameter name=\"clusteringMode\" type=\"StringVec\"> InclusiveIterativeNJets <NJets> <minE> </parameter>");
     }
 
     _requestedNumberOfJets = atoi(_clusterModeNameAndParam[1].c_str());
@@ -459,7 +459,7 @@ void FastJetUtil::initClusterMode() {
   }  else if (_clusterModeName.compare("ExclusiveNJets") == 0) {
 
     if (_clusterModeNameAndParam.size() != 2) {
-      throw Exception("Wrong Parameter(s) for Clustering Mode. Expected:\n <parameter name=\"clusteringMode\" type=\"StringVec\"> ExclusiveNJets <NJets> </parameter>");
+      throw lcio::Exception("Wrong Parameter(s) for Clustering Mode. Expected:\n <parameter name=\"clusteringMode\" type=\"StringVec\"> ExclusiveNJets <NJets> </parameter>");
     }
 
     _requestedNumberOfJets = atoi(_clusterModeNameAndParam[1].c_str());
@@ -468,21 +468,21 @@ void FastJetUtil::initClusterMode() {
   } else if (_clusterModeName.compare("ExclusiveYCut") == 0) {
 
     if (_clusterModeNameAndParam.size() != 2) {
-      throw Exception("Wrong Parameter(s) for Clustering Mode. Expected:\n <parameter name=\"clusteringMode\" type=\"StringVec\"> ExclusiveYCut <yCut> </parameter>");
+      throw lcio::Exception("Wrong Parameter(s) for Clustering Mode. Expected:\n <parameter name=\"clusteringMode\" type=\"StringVec\"> ExclusiveYCut <yCut> </parameter>");
     }
 
     _yCut = atof(_clusterModeNameAndParam[1].c_str());
     _clusterMode = FJ_exclusive_yCut;
 
   } else {
-    throw Exception("Unknown cluster mode.");
+    throw lcio::Exception("Unknown cluster mode.");
   }
 
   streamlog_out(MESSAGE) << "Cluster mode: " << _clusterMode << std::endl;
 
 }
 
-PseudoJetList FastJetUtil::clusterJets(PseudoJetList& pjList, fastjet::ClusterSequence& cs, LCCollection* reconstructedPars) {
+PseudoJetList FastJetUtil::clusterJets(PseudoJetList& pjList, fastjet::ClusterSequence& cs, lcio::LCCollection* reconstructedPars) {
   ///////////////////////////////
   // do the jet finding for the user defined parameter jet finder
 
@@ -531,11 +531,11 @@ PseudoJetList FastJetUtil::clusterJets(PseudoJetList& pjList, fastjet::ClusterSe
 }
 
 
-PseudoJetList FastJetUtil::convertFromRecParticle(LCCollection* recCol) {
+PseudoJetList FastJetUtil::convertFromRecParticle(lcio::LCCollection* recCol) {
   // foreach RecoParticle in the LCCollection: convert it into a PseudoJet and and save it in our list
   PseudoJetList pjList;
   for (int i = 0; i < recCol->getNumberOfElements(); ++i) {
-    ReconstructedParticle* par = static_cast<ReconstructedParticle*> (recCol->getElementAt(i));
+    lcio::ReconstructedParticle* par = static_cast<lcio::ReconstructedParticle*> (recCol->getElementAt(i));
     pjList.push_back( fastjet::PseudoJet( par->getMomentum()[0],
 					   par->getMomentum()[1],
 					   par->getMomentum()[2],
@@ -546,10 +546,10 @@ PseudoJetList FastJetUtil::convertFromRecParticle(LCCollection* recCol) {
   return pjList;
 }
 
-EVENT::ReconstructedParticle* FastJetUtil::convertFromPseudoJet(const fastjet::PseudoJet& jet, const PseudoJetList& constituents, LCCollection* reconstructedPars){
+EVENT::ReconstructedParticle* FastJetUtil::convertFromPseudoJet(const fastjet::PseudoJet& jet, const PseudoJetList& constituents, lcio::LCCollection* reconstructedPars){
   
   // create a ReconstructedParticle that saves the jet                                                                                                                                                                                                               
-  ReconstructedParticleImpl* reco = new ReconstructedParticleImpl();
+  lcio::ReconstructedParticleImpl* reco = new lcio::ReconstructedParticleImpl();
   
   // save the jet's parameters                                                                                                                                                                                                                                       
   reco->setEnergy( jet.E() );
@@ -561,7 +561,7 @@ EVENT::ReconstructedParticle* FastJetUtil::convertFromPseudoJet(const fastjet::P
   // add information about the included particles                                                                                                                                                                                                                    
   for (unsigned int n = 0; n < constituents.size(); ++n)
     {
-      ReconstructedParticle* p = dynamic_cast< ReconstructedParticle* > (reconstructedPars->getElementAt(constituents[n].user_index())) ;
+      lcio::ReconstructedParticle* p = dynamic_cast< lcio::ReconstructedParticle* > (reconstructedPars->getElementAt(constituents[n].user_index())) ;
       reco->addParticle( p );
       
     }

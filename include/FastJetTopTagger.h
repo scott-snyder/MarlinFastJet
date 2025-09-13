@@ -47,13 +47,13 @@ class FastJetTopTagger : marlin::Processor {
   
   /** Called for every run.
    */
-  virtual void processRunHeader(LCRunHeader*){};
+  virtual void processRunHeader(lcio::LCRunHeader*){};
   
   /** Called for every event - the working horse.
    */
-  virtual void processEvent(LCEvent * evt);
+  virtual void processEvent(lcio::LCEvent * evt);
   
-  virtual void check(LCEvent * ) {};
+  virtual void check(lcio::LCEvent * ) {};
   
   /** Called after data processing for clean up.
    */
