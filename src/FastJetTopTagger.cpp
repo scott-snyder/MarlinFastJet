@@ -14,6 +14,7 @@
 
 FastJetTopTagger aFastJetTopTagger;
 
+using namespace lcio;
 using namespace EVENT;
 using namespace IMPL;
 
