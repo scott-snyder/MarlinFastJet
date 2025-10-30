@@ -1,6 +1,8 @@
 Bottom: aa771065a1bd12c65131bcb38bece157de7e957e
 Top:    1610c66a1b6c8d4ecc35e98ab5c7f6cb2e08a33c
 Author: sss <sss@karma>
-Date:   2025-09-12 21:23:02 -0400
+Date:   2025-10-30 13:02:07 -0400
 
-cmake dev warnings
+Update minimum cmake version to 3.10.
+
+Get rid of cmake deprecation warning.
